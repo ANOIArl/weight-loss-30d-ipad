@@ -1,0 +1,28 @@
+{
+  "name": "30天轻盈计划 · 减肥打卡",
+  "short_name": "30天打卡",
+  "description": "iPad 专属模块化 30 天减肥打卡与体重可视化看板（初始 148 斤）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f2",
+  "theme_color": "#2f7d57",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

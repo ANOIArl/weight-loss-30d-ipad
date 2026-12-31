@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>30天轻盈计划 · iPad 打卡</title>
+  <meta name="description" content="iPad 专属 30 天减肥计划模块化打卡与体重趋势看板（初始 148 斤）" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="30天打卡" />
+  <meta name="theme-color" content="#2f7d57" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f5f6f2;
+      --surface: #ffffff;
+      --surface-soft: #eef1eb;
+      --border: #dfe4da;
+      --text: #1c241f;
+      --muted: #627068;
+      --primary: #2f7d57;
+      --primary-hover: #246445;
+      --primary-fg: #ffffff;
+      --primary-soft: #e6f3ec;
+      --success: #248a53;
+      --warning: #c87a19;
+      --danger: #cc4444;
+      --p1: #3b82c4;
+      --p2: #d97724;
+      --p3: #c75b7a;
+      --p4: #2f7d57;
+      --p5: #5a6fd6;
+      --p6: #26948c;
+      --shadow: 0 2px 12px rgba(24, 38, 30, 0.05);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111613;
+        --surface: #1a211d;
+        --surface-soft: #222b26;
+        --border: #2d3832;
+        --text: #eef3ef;
+        --muted: #98a89e;
+        --primary: #44a876;
+        --primary-hover: #389466;
+        --primary-fg: #0b1610;
+        --primary-soft: rgba(68, 168, 118, 0.16);
+        --success: #4cc284;
+        --warning: #f0a43c;
+        --danger: #f06a6a;
+        --p1: #60a5fa;
+        --p2: #f59e42;
+        --p3: #ec7a9b;
+        --p4: #44a876;
+        --p5: #8194f0;
+        --p6: #3ec4ba;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      min-height: 100vh;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: var(--primary-fg); font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .tabs {
+      display: flex; gap: 4px; padding: 4px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; overflow-x: auto;
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
+    }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .kpi-unit { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+    .kpi-meta { font-size: 12px; margin-top: 4px; color: var(--muted); }
+    .bar { height: 7px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-top: 8px; }
+    .bar > div { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .split { display: grid; grid-template-columns: 7fr 5fr; gap: 18px; align-items: start; }
+    .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; font-size: 20px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .rule-box {
+      padding: 13px 15px; border-radius: 14px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .rule-box strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 13px; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      width: 100%; text-align: left; display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .task-item:active { transform: scale(0.985); }
+    .task-item.done { background: var(--primary-soft); border-color: var(--success); }
+    .check-circle {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 13px; font-weight: 800; color: var(--primary-fg);
+    }
+    .task-item.done .check-circle { background: var(--success); border-color: var(--success); }
+    .task-slot {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+      border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .task-text { font-size: 15px; font-weight: 600; margin-top: 4px; }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .water-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 12px; }
+    .cup-btn {
+      height: 48px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .cup-btn.filled { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 700; }
+    .stepper { display: flex; gap: 8px; align-items: center; }
+    .step-btn {
+      height: 44px; padding: 0 11px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .weight-input-wrap { flex: 1; position: relative; }
+    .weight-input {
+      width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); text-align: center; font-size: 19px; font-weight: 800;
+      font-variant-numeric: tabular-nums; padding: 0 32px 0 10px;
+    }
+    .weight-input-unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); }
+    .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 12px;
+      background: var(--primary); color: var(--primary-fg); font-weight: 700; font-size: 14px;
+      cursor: pointer; transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .moods { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mood-btn {
+      padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mood-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    textarea, .field-input {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 13px; resize: none;
+    }
+    .link-btn { border: 0; background: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; margin-top: 12px; }
+    .day-tile {
+      text-align: left; padding: 13px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px;
+    }
+    .day-tile.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); background: var(--surface); }
+    .day-tile.complete { border-color: var(--success); }
+    .tile-badge {
+      width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .tile-badge.complete { background: var(--success); border-color: var(--success); color: var(--primary-fg); }
+    .tile-badge.partial { background: var(--warning); border-color: var(--warning); color: #fff; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .filter-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th, td { text-align: left; padding: 11px 10px; border-top: 1px solid var(--border); font-size: 13px; }
+    th { border-top: 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+    tr.click-row { cursor: pointer; }
+    tr.click-row:hover { background: var(--surface-soft); }
+    .toast {
+      position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+    .text-muted { color: var(--muted); }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .split { grid-template-columns: 1fr; }
+      .roadmap-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .water-grid { grid-template-columns: repeat(4, 1fr); }
+      .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header">
+      <div class="brand">
+        <div class="logo">30</div>
+        <div>
+          <div class="title-row">
+            <h1>30天轻盈计划</h1>
+            <span id="header-phase-badge" class="pill"></span>
+          </div>
+          <p id="header-subtitle" class="sub"></p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn" role="tab" data-tab="today" aria-selected="true">今日打卡</button>
+        <button class="tab-btn" role="tab" data-tab="roadmap" aria-selected="false">30天全景</button>
+        <button class="tab-btn" role="tab" data-tab="analytics" aria-selected="false">体重曲线</button>
+        <button class="tab-btn" role="tab" data-tab="settings" aria-selected="false">设置与备份</button>
+      </nav>
+    </header>
+
+    <section id="kpi-strip" class="kpi-grid"></section>
+    <main id="main-view"></main>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const STORAGE_KEY = 'ipad_weight_loss_30d_pwa_v1';
+      const PHASES = [
+        { id: 1, name: '3天清肠液断', shortName: '清肠液断', days: [1, 3], color: 'var(--p1)', rule: '仅摄入液体：黑咖啡、豆浆、牛奶、酸奶、无糖饮料等，暂停固体食物', tip: '多喝温水，若感到头晕乏力可及时补充淡盐水或调整饮食。' },
+        { id: 2, name: '5天轻断食', shortName: '单一轻断', days: [4, 8], color: 'var(--p2)', rule: '每天聚焦一种核心食材，严格禁止偷吃零食', tip: '玉米→苹果→鸡蛋→肉肉→蔬菜，循序渐进恢复固体食物。' },
+        { id: 3, name: '3天韩国女团法', shortName: '女团食谱', days: [9, 11], color: 'var(--p3)', rule: '早、午、晚三餐统一为：牛奶 + 鸡蛋 + 香蕉', tip: '高蛋白搭配香蕉补钾消水肿，牛奶优先低脂或脱脂。' },
+        { id: 4, name: '6天碳循环法', shortName: '碳水循环', days: [12, 17], color: 'var(--p4)', rule: '无碳日 → 低碳日 → 高碳日，完成两轮代谢循环', tip: '高碳日吃大馒头/面条但保持少油少脂，重启代谢不卡平台。' },
+        { id: 5, name: '10天轻断食', shortName: '十日轻断', days: [18, 27], color: 'var(--p5)', rule: '三阶段规律轻断食（Day18-19 / Day20-22 / Day23-27）', tip: '蔬菜建议白灼、水煮或少油清炒，保证饱腹感与稳定掉秤。' },
+        { id: 6, name: '3天清肠法', shortName: '收官清肠', days: [28, 30], color: 'var(--p6)', rule: '最后 3 天温和清肠收尾，巩固 30 天成果', tip: '结束后请逐步过渡到清淡均衡饮食，避免暴饮暴食反弹。' }
+      ];
+
+      function buildPlanDays() {
+        const list = [];
+        for (let d = 1; d <= 3; d++) {
+          list.push({
+            day: d, phaseId: 1, title: `清肠液断 第${d}天`, tag: '液断日', emoji: '🥛',
+            summary: '咖啡 / 豆浆 / 牛奶 / 酸奶 / 无糖饮料',
+            tasks: [
+              { id: 'b', slot: '早餐', text: '无糖豆浆 / 牛奶 / 黑咖啡（任选）' },
+              { id: 'l', slot: '午餐', text: '无糖酸奶 / 温牛奶 / 无糖饮品' },
+              { id: 'd', slot: '晚餐', text: '温豆浆 / 脱脂奶 / 酸奶' },
+              { id: 'r', slot: '规则', text: '全天仅液断，未偷吃固体食物与零食' }
+            ]
+          });
+        }
+        [
+          { day: 4, tag: '玉米日', emoji: '🌽', summary: '全天主食水煮玉米，不吃零食', b: '水煮玉米 1 根 + 温水', l: '水煮玉米 1 根', d: '水煮玉米半根至 1 根' },
+          { day: 5, tag: '苹果日', emoji: '🍎', summary: '全天苹果轻断，不吃零食', b: '苹果 1 个 + 温水', l: '苹果 1–2 个', d: '苹果 1 个' },
+          { day: 6, tag: '鸡蛋日', emoji: '🥚', summary: '全天水煮蛋/蒸蛋，不吃零食', b: '水煮鸡蛋 2 个', l: '水煮蛋/鸡蛋白 2 个', d: '水煮鸡蛋 1–2 个' },
+          { day: 7, tag: '肉肉日', emoji: '🥩', summary: '全天清淡瘦肉/鸡胸/牛肉，不吃零食', b: '煎鸡胸肉 / 瘦牛肉适量', l: '清蒸鱼 / 卤牛肉 / 鸡胸肉', d: '水煮虾或瘦肉适量' },
+          { day: 8, tag: '蔬菜日', emoji: '🥬', summary: '全天清淡绿叶蔬菜，不吃零食', b: '水煮绿叶菜 / 凉拌蔬菜', l: '任意少油蔬菜一盘', d: '清汤蔬菜 / 蒸蔬菜' }
+        ].forEach(it => list.push({
+          day: it.day, phaseId: 2, title: `轻断食 · ${it.tag}`, tag: it.tag, emoji: it.emoji, summary: it.summary,
+          tasks: [
+            { id: 'b', slot: '早餐', text: it.b },
+            { id: 'l', slot: '午餐', text: it.l },
+            { id: 'd', slot: '晚餐', text: it.d },
+            { id: 'r', slot: '戒律', text: '全天严格遵守，绝对不偷吃零食' }
+          ]
+        }));
+        for (let d = 9; d <= 11; d++) {
+          list.push({
+            day: d, phaseId: 3, title: `韩国女团法 第${d - 8}天`, tag: '女团餐', emoji: '🍌',
+            summary: '三餐均为：牛奶 + 鸡蛋 + 香蕉',
+            tasks: [
+              { id: 'b', slot: '早餐', text: '牛奶 1 杯 + 鸡蛋 1 个 + 香蕉 1 根' },
+              { id: 'l', slot: '午餐', text: '牛奶 1 杯 + 鸡蛋 1 个 + 香蕉 1 根' },
+              { id: 'd', slot: '晚餐', text: '牛奶 1 杯 + 鸡蛋 1 个 + 香蕉 1 根' }
+            ]
+          });
+        }
+        [
+          { day: 12, tag: '无碳日', emoji: '🥩', summary: '肉 + 蛋 + 蔬菜（不吃碳水）', b: '水煮鸡蛋 + 少量绿叶菜', l: '优质瘦肉 + 清淡蔬菜（无主食）', d: '鸡蛋 / 瘦肉 + 绿叶菜（无碳水）' },
+          { day: 13, tag: '低碳日', emoji: '🍠', summary: '玉米 / 红薯 → 蔬菜（少量碳水）', b: '鸡蛋 + 玉米半根 / 小红薯', l: '红薯或玉米适量 + 绿叶蔬菜', d: '清淡蔬菜 + 少量蛋白' },
+          { day: 14, tag: '高碳日', emoji: '🍞', summary: '高碳日（我要大馒头！）少油少脂', b: '大馒头 / 全麦主食 + 少量蛋白', l: '大馒头 + 清淡低脂蔬菜', d: '适量主食 + 蔬菜（控油控脂）' },
+          { day: 15, tag: '无碳日', emoji: '🥩', summary: '肉 + 蛋 + 菜（不吃碳水）', b: '水煮鸡蛋 + 清淡蔬菜', l: '瘦肉 / 鸡胸 / 牛肉 + 蔬菜', d: '鸡蛋或低脂肉 + 蔬菜（无主食）' },
+          { day: 16, tag: '低碳日', emoji: '🌽', summary: '玉米 / 红薯 → 蔬菜（少量碳水）', b: '半根玉米 / 红薯 + 鸡蛋', l: '少量优质碳水 + 大份蔬菜', d: '清淡蔬菜 + 蛋白' },
+          { day: 17, tag: '高碳日', emoji: '🍜', summary: '高碳日（我要吃面条！）少油少脂', b: '清淡主食 / 燕麦 + 蛋白', l: '清汤面条（我要吃面条！少油）', d: '适量碳水 + 低脂蔬菜' }
+        ].forEach(it => list.push({
+          day: it.day, phaseId: 4, title: `碳循环 · ${it.tag}`, tag: it.tag, emoji: it.emoji, summary: it.summary,
+          tasks: [
+            { id: 'b', slot: '早餐', text: it.b },
+            { id: 'l', slot: '午餐', text: it.l },
+            { id: 'd', slot: '晚餐', text: it.d },
+            { id: 'r', slot: '碳水控制', text: `按「${it.tag}」标准执行，不吃高糖高油零食` }
+          ]
+        }));
+        for (let d = 18; d <= 19; d++) {
+          list.push({
+            day: d, phaseId: 5, title: '10天轻断食 · 阶段A', tag: '蛋薯蔬', emoji: '🍅',
+            summary: '早2蛋 · 午玉米/红薯 · 晚西红柿/黄瓜',
+            tasks: [
+              { id: 'b', slot: '早餐', text: '2 个鸡蛋' },
+              { id: 'l', slot: '午餐', text: '一根玉米 / 一个红薯' },
+              { id: 'd', slot: '晚餐', text: '一个西红柿 / 一根黄瓜' }
+            ]
+          });
+        }
+        for (let d = 20; d <= 22; d++) {
+          list.push({
+            day: d, phaseId: 5, title: '10天轻断食 · 阶段B', tag: '轻食组', emoji: '🍠',
+            summary: '早饮品+蛋 · 午红薯/苹果 · 晚香蕉/西红柿',
+            tasks: [
+              { id: 'b', slot: '早餐', text: '牛奶 / 豆浆 / 黑咖啡 + 鸡蛋' },
+              { id: 'l', slot: '午餐', text: '一个红薯 / 苹果' },
+              { id: 'd', slot: '晚餐', text: '一个香蕉 / 西红柿' }
+            ]
+          });
+        }
+        for (let d = 23; d <= 27; d++) {
+          list.push({
+            day: d, phaseId: 5, title: '10天轻断食 · 阶段C', tag: '蔬饮组', emoji: '🥬',
+            summary: '早豆浆/奶+蛋 · 午任意蔬菜不限量 · 晚奶/豆浆/西红柿',
+            tasks: [
+              { id: 'b', slot: '早餐', text: '一杯豆浆 / 牛奶 + 鸡蛋' },
+              { id: 'l', slot: '午餐', text: '任意蔬菜不限量（少油少盐）' },
+              { id: 'd', slot: '晚餐', text: '一杯牛奶 / 豆浆 / 西红柿' }
+            ]
+          });
+        }
+        [
+          { day: 28, tag: '收官 Day1', emoji: '🍎', summary: '早酸奶 · 午香蕉 · 晚苹果', b: '酸奶 1 杯', l: '香蕉 1 根', d: '苹果 1 个' },
+          { day: 29, tag: '收官 Day2', emoji: '🐉', summary: '早牛奶 · 午玉米 · 晚火龙果', b: '牛奶 1 杯', l: '水煮玉米 1 根', d: '火龙果半个至 1 个' },
+          { day: 30, tag: '完美收官', emoji: '🎉', summary: '早牛奶+苹果 · 午玉米+鸡蛋 · 晚火龙果酸奶', b: '牛奶 1 杯 + 苹果 1 个', l: '玉米 1 根 + 鸡蛋 1 个', d: '火龙果酸奶' }
+        ].forEach(it => list.push({
+          day: it.day, phaseId: 6, title: `3天清肠法 · ${it.tag}`, tag: it.tag, emoji: it.emoji, summary: it.summary,
+          tasks: [
+            { id: 'b', slot: '早餐', text: it.b },
+            { id: 'l', slot: '午餐', text: it.l },
+            { id: 'd', slot: '晚餐', text: it.d }
+          ]
+        }));
+        return list;
+      }
+
+      const PLAN_DAYS = buildPlanDays();
+      const MOODS = [
+        { id: 'great', icon: '💪', label: '状态满格' },
+        { id: 'calm', icon: '😌', label: '平稳轻松' },
+        { id: 'hungry', icon: '🥺', label: '有点饿但忍住' },
+        { id: 'tired', icon: '😴', label: '偏累多休息' }
+      ];
+
+      function fmtDate(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      function addDays(iso, offset) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + offset);
+        const wks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return { short: `${dt.getMonth() + 1}月${dt.getDate()}日`, weekday: wks[dt.getDay()] };
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function defaultState() {
+        return {
+          startWeight: 148.0,
+          targetWeight: 136.0,
+          startDate: fmtDate(new Date()),
+          selectedDay: 1,
+          activeTab: 'today',
+          roadmapFilter: 0,
+          logs: { 1: { checks: {}, water: 0, weight: 148.0, mood: '', note: '' } }
+        };
+      }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          return Object.assign(defaultState(), p, { logs: p.logs || {} });
+        } catch (e) { return defaultState(); }
+      }
+
+      let state = loadState();
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+      function getLog(day) {
+        if (!state.logs[day]) state.logs[day] = { checks: {}, water: 0, weight: null, mood: '', note: '' };
+        return state.logs[day];
+      }
+      function getPhase(id) { return PHASES.find(p => p.id === id) || PHASES[0]; }
+      function getComp(day) {
+        const plan = PLAN_DAYS[day - 1];
+        const log = state.logs[day];
+        if (!log || !log.checks) return { done: 0, total: plan.tasks.length, ratio: 0, complete: false };
+        const done = plan.tasks.filter(t => !!log.checks[t.id]).length;
+        return { done, total: plan.tasks.length, ratio: done / plan.tasks.length, complete: done === plan.tasks.length };
+      }
+      function getCalToday() {
+        const [y, m, d] = state.startDate.split('-').map(Number);
+        const start = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(1, Math.min(30, Math.floor((today - start) / 86400000) + 1));
+      }
+      function getStats() {
+        let completedDays = 0, tasksDone = 0, tasksAll = 0, latestWeight = state.startWeight, bestStreak = 0, cur = 0;
+        const points = [];
+        for (let d = 1; d <= 30; d++) {
+          const c = getComp(d);
+          if (c.complete) { completedDays++; cur++; if (cur > bestStreak) bestStreak = cur; } else { cur = 0; }
+          tasksDone += c.done; tasksAll += c.total;
+          const l = state.logs[d];
+          if (l && typeof l.weight === 'number' && !isNaN(l.weight)) {
+            latestWeight = l.weight; points.push({ day: d, weight: l.weight });
+          }
+        }
+        const delta = +(latestWeight - state.startWeight).toFixed(1);
+        const gap = +(state.startWeight - state.targetWeight).toFixed(1);
+        const pct = gap > 0 ? Math.max(0, Math.min(100, Math.round(((state.startWeight - latestWeight) / gap) * 100))) : 0;
+        return { completedDays, tasksDone, tasksAll, overallPct: Math.round((completedDays / 30) * 100), latestWeight, delta, weightPct: pct, bestStreak, points };
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      function chartSVG(points, w, h) {
+        const pL = 42, pR = 16, pT = 18, pB = 28, pw = w - pL - pR, ph = h - pT - pB;
+        const vals = points.map(p => p.weight).concat([state.startWeight, state.targetWeight]);
+        const minW = Math.floor(Math.min(...vals) - 1.5), maxW = Math.ceil(Math.max(...vals) + 1.5);
+        const span = Math.max(2, maxW - minW);
+        const xOf = d => pL + ((d - 1) / 29) * pw;
+        const yOf = v => pT + ((maxW - v) / span) * ph;
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+          const v = maxW - (span * i) / 4, y = yOf(v);
+          grid += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${w - pR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/><text x="${pL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12">${v.toFixed(0)}</text>`;
+        }
+        const xAxis = [1, 5, 10, 15, 20, 25, 30].map(d => `<text x="${xOf(d).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--muted)" font-size="12">D${d}</text>`).join('');
+        const ty = yOf(state.targetWeight);
+        const target = `<line x1="${pL}" y1="${ty.toFixed(1)}" x2="${w - pR}" y2="${ty.toFixed(1)}" stroke="var(--success)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${w - pR}" y="${(ty - 6).toFixed(1)}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">目标 ${state.targetWeight.toFixed(1)}斤</text>`;
+        let path = '';
+        if (points.length >= 2) {
+          const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.day).toFixed(1)} ${yOf(p.weight).toFixed(1)}`).join(' ');
+          const area = `${line} L ${xOf(points[points.length - 1].day).toFixed(1)} ${(pT + ph).toFixed(1)} L ${xOf(points[0].day).toFixed(1)} ${(pT + ph).toFixed(1)} Z`;
+          path = `<path d="${area}" fill="var(--primary)" opacity="0.13"/><path d="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        const dots = points.map(p => `<g style="cursor:pointer" data-open-day="${p.day}"><circle cx="${xOf(p.day).toFixed(1)}" cy="${yOf(p.weight).toFixed(1)}" r="${p.day === state.selectedDay ? 6 : 4.5}" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5"/><title>Day ${p.day}: ${p.weight.toFixed(1)} 斤</title></g>`).join('');
+        const hint = points.length <= 1 ? `<text x="${(pL + pw / 2).toFixed(1)}" y="${(pT + ph / 2).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="12">持续记录每日体重，自动绘制趋势曲线</text>` : '';
+        return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">${grid}${target}${path}${dots}${hint}${xAxis}</svg>`;
+      }
+
+      function render() {
+        const stats = getStats();
+        const plan = PLAN_DAYS[state.selectedDay - 1];
+        const phase = getPhase(plan.phaseId);
+        const dt = addDays(state.startDate, state.selectedDay - 1);
+
+        document.getElementById('header-phase-badge').textContent = `阶段 ${phase.id} · ${phase.name}`;
+        document.getElementById('header-subtitle').textContent = `Day ${state.selectedDay}（${dt.short} ${dt.weekday}）· 初始 ${state.startWeight.toFixed(1)} 斤 → 目标 ${state.targetWeight.toFixed(1)} 斤`;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === state.activeTab ? 'true' : 'false'));
+
+        const deltaTxt = stats.delta === 0 ? '与初始持平' : stats.delta < 0 ? `已减 ${Math.abs(stats.delta).toFixed(1)} 斤` : `上升 +${stats.delta.toFixed(1)} 斤`;
+        document.getElementById('kpi-strip').innerHTML = `
+          <div class="card"><div class="kpi-label">当前体重</div><div class="kpi-val">${stats.latestWeight.toFixed(1)}<span class="kpi-unit">斤</span></div><div class="kpi-meta ${stats.delta <= 0 ? 'text-success' : 'text-warning'}">${deltaTxt}（初始 ${state.startWeight.toFixed(1)} 斤）</div></div>
+          <div class="card"><div class="kpi-label">目标进度（${state.targetWeight.toFixed(1)} 斤）</div><div class="kpi-val">${stats.weightPct}%<span class="kpi-unit">距目标 ${Math.max(0, stats.latestWeight - state.targetWeight).toFixed(1)} 斤</span></div><div class="bar"><div style="width:${stats.weightPct}%;background:var(--primary)"></div></div></div>
+          <div class="card"><div class="kpi-label">30天达标进度</div><div class="kpi-val">${stats.completedDays}<span class="kpi-unit">/ 30 天（${stats.overallPct}%）</span></div><div class="bar"><div style="width:${stats.overallPct}%;background:var(--success)"></div></div></div>
+          <div class="card"><div class="kpi-label">最长连续达标</div><div class="kpi-val">${stats.bestStreak}<span class="kpi-unit">天连卡</span></div><div class="kpi-meta">累计打卡 ${stats.tasksDone} / ${stats.tasksAll} 项</div></div>
+        `;
+
+        const main = document.getElementById('main-view');
+        if (state.activeTab === 'today') main.innerHTML = renderToday(stats);
+        else if (state.activeTab === 'roadmap') main.innerHTML = renderRoadmap();
+        else if (state.activeTab === 'analytics') main.innerHTML = renderAnalytics(stats);
+        else main.innerHTML = renderSettings();
+        bindEvents();
+      }
+
+      function renderToday(stats) {
+        const day = state.selectedDay, plan = PLAN_DAYS[day - 1], phase = getPhase(plan.phaseId);
+        const log = getLog(day), comp = getComp(day), dt = addDays(state.startDate, day - 1), calToday = getCalToday();
+        let prevW = state.startWeight;
+        for (let d = day - 1; d >= 1; d--) { if (state.logs[d] && typeof state.logs[d].weight === 'number') { prevW = state.logs[d].weight; break; } }
+        const curW = typeof log.weight === 'number' ? log.weight : prevW;
+        const diff = typeof log.weight === 'number' ? +(log.weight - prevW).toFixed(1) : null;
+        const r = 24, c = 2 * Math.PI * r, off = c * (1 - comp.ratio);
+
+        return `
+          <div class="split">
+            <div class="col">
+              <section class="card" style="display:flex;flex-direction:column;gap:16px">
+                <div class="row-between">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <button class="icon-btn" id="btn-prev" ${day <= 1 ? 'disabled' : ''}>‹</button>
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <span style="font-size:20px">${plan.emoji}</span>
+                        <strong style="font-size:19px">Day ${day}</strong>
+                        <span class="pill" style="background:${phase.color};color:#fff">${esc(plan.tag)}</span>
+                      </div>
+                      <div class="sub">${dt.short} ${dt.weekday} · ${esc(plan.title)}</div>
+                    </div>
+                    <button class="icon-btn" id="btn-next" ${day >= 30 ? 'disabled' : ''}>›</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    ${day !== calToday ? `<button class="btn-secondary" id="btn-today">回到今日 (D${calToday})</button>` : ''}
+                    <div style="position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center">
+                      <svg width="56" height="56" viewBox="0 0 60 60" style="transform:rotate(-90deg)">
+                        <circle cx="30" cy="30" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="5"/>
+                        <circle cx="30" cy="30" r="${r}" fill="none" stroke="${comp.complete ? 'var(--success)' : 'var(--primary)'}" stroke-width="5" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round"/>
+                      </svg>
+                      <span style="position:absolute;font-size:12px;font-weight:800">${comp.done}/${comp.total}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rule-box">
+                  <strong>阶段规则 · ${esc(phase.name)}</strong>
+                  <div>${esc(phase.rule)}</div>
+                  <div style="margin-top:4px">💡 ${esc(phase.tip)}</div>
+                </div>
+
+                <div>
+                  <div class="row-between" style="margin-bottom:10px">
+                    <h2>今日饮食与打卡清单</h2>
+                    <button class="link-btn" id="btn-check-all">${comp.complete ? '取消全部勾选' : '一键全部打卡'}</button>
+                  </div>
+                  <div class="task-list">
+                    ${plan.tasks.map(t => {
+                      const done = !!log.checks[t.id];
+                      return `<button type="button" class="task-item ${done ? 'done' : ''}" data-task="${t.id}">
+                        <span class="check-circle">${done ? '✓' : ''}</span>
+                        <div><span class="task-slot">${esc(t.slot)}</span>${done ? ' <span class="text-success" style="font-size:12px;font-weight:600">已完成</span>' : ''}<div class="task-text">${esc(t.text)}</div></div>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="row-between">
+                  <div><h2>饮水打卡（目标 2000 ml）</h2><p class="sub">每格 250 ml，轻点水杯记录饮水</p></div>
+                  <strong style="color:var(--primary)">${(log.water || 0) * 250} / 2000 ml</strong>
+                </div>
+                <div class="water-grid">
+                  ${Array.from({ length: 8 }, (_, i) => {
+                    const f = i < (log.water || 0);
+                    return `<button type="button" class="cup-btn ${f ? 'filled' : ''}" data-cup="${i + 1}"><span>${f ? '💧' : '○'}</span><span>${(i + 1) * 250}</span></button>`;
+                  }).join('')}
+                </div>
+              </section>
+            </div>
+
+            <div class="col">
+              <section class="card" style="display:flex;flex-direction:column;gap:14px">
+                <div class="row-between">
+                  <h2>Day ${day} 体重记录</h2>
+                  <span style="font-size:12px;font-weight:600" class="${diff === null ? 'text-muted' : diff <= 0 ? 'text-success' : 'text-warning'}">
+                    ${diff === null ? '待记录今日晨重' : diff === 0 ? '与上次持平' : diff < 0 ? `较上次 ${diff.toFixed(1)} 斤` : `较上次 +${diff.toFixed(1)} 斤`}
+                  </span>
+                </div>
+                <div class="stepper">
+                  <button class="step-btn" data-step="-0.5">-0.5</button>
+                  <button class="step-btn" data-step="-0.1">-0.1</button>
+                  <div class="weight-input-wrap">
+                    <input id="in-weight" class="weight-input" type="number" step="0.1" value="${typeof log.weight === 'number' ? log.weight.toFixed(1) : ''}" placeholder="${curW.toFixed(1)}"/>
+                    <span class="weight-input-unit">斤</span>
+                  </div>
+                  <button class="step-btn" data-step="0.1">+0.1</button>
+                  <button class="step-btn" data-step="0.5">+0.5</button>
+                </div>
+                <button class="btn-primary" id="btn-save-weight">保存 Day ${day} 体重</button>
+                <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px">
+                  <div class="sub" style="margin:0;font-weight:600">今日身体状态</div>
+                  <div class="moods">
+                    ${MOODS.map(m => `<button type="button" class="mood-btn ${log.mood === m.id ? 'active' : ''}" data-mood="${m.id}">${m.icon} ${m.label}</button>`).join('')}
+                  </div>
+                  <textarea id="in-note" rows="2" placeholder="记录今日饮食感受、运动或小成就...">${esc(log.note || '')}</textarea>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="row-between" style="margin-bottom:8px">
+                  <h2>体重趋势预览</h2>
+                  <button class="link-btn" data-go-tab="analytics">完整统计 →</button>
+                </div>
+                ${chartSVG(stats.points, 440, 185)}
+              </section>
+
+              <section class="card" style="display:flex;flex-direction:column;gap:10px">
+                <div class="row-between">
+                  <h2>6大阶段进度</h2>
+                  <button class="link-btn" data-go-tab="roadmap">30天全景 →</button>
+                </div>
+                ${PHASES.map(p => {
+                  const total = p.days[1] - p.days[0] + 1;
+                  let done = 0;
+                  for (let d = p.days[0]; d <= p.days[1]; d++) if (getComp(d).complete) done++;
+                  return `<div><div class="row-between" style="font-size:12px"><span>阶段${p.id} · ${p.name}（D${p.days[0]}-${p.days[1]}）</span><span class="text-muted">${done}/${total}天</span></div><div class="bar"><div style="width:${Math.round((done / total) * 100)}%;background:${p.color}"></div></div></div>`;
+                }).join('')}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRoadmap() {
+        const filters = [{ id: 0, label: '全部 30 天' }].concat(PHASES.map(p => ({ id: p.id, label: `${p.id}. ${p.shortName}` })));
+        const list = state.roadmapFilter === 0 ? PHASES : PHASES.filter(p => p.id === state.roadmapFilter);
+        return `
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="filters">
+              ${filters.map(f => `<button class="filter-pill ${state.roadmapFilter === f.id ? 'active' : ''}" data-filter="${f.id}">${esc(f.label)}</button>`).join('')}
+            </div>
+            ${list.map(p => {
+              const days = PLAN_DAYS.filter(d => d.phaseId === p.id);
+              const doneCnt = days.filter(d => getComp(d.day).complete).length;
+              return `
+                <section class="card">
+                  <div class="row-between">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="width:11px;height:11px;border-radius:50%;background:${p.color};display:inline-block"></span>
+                      <h2>阶段 ${p.id} · ${esc(p.name)}</h2>
+                      <span class="task-slot">Day ${p.days[0]}–${p.days[1]}</span>
+                    </div>
+                    <span class="sub" style="margin:0">已达标 ${doneCnt} / ${days.length} 天</span>
+                  </div>
+                  <p class="sub" style="margin-top:6px">${esc(p.rule)}</p>
+                  <div class="roadmap-grid">
+                    ${days.map(d => {
+                      const c = getComp(d.day), l = state.logs[d.day], dt = addDays(state.startDate, d.day - 1);
+                      const hasW = l && typeof l.weight === 'number';
+                      return `
+                        <button type="button" class="day-tile ${d.day === state.selectedDay ? 'selected' : ''} ${c.complete ? 'complete' : ''}" data-open-day="${d.day}">
+                          <div class="row-between" style="align-items:flex-start">
+                            <div>
+                              <div style="font-weight:800">Day ${d.day} <span class="sub" style="font-weight:400">${dt.short}</span></div>
+                              <div style="font-size:12px;font-weight:600;margin-top:2px">${d.emoji} ${esc(d.tag)}</div>
+                            </div>
+                            <span class="tile-badge ${c.complete ? 'complete' : c.done > 0 ? 'partial' : ''}">${c.complete ? '✓' : c.done > 0 ? c.done : ''}</span>
+                          </div>
+                          <div class="sub" style="margin:0">${esc(d.summary)}</div>
+                          <div class="row-between" style="border-top:1px solid var(--border);padding-top:8px;font-size:12px">
+                            <span class="text-muted">${c.done}/${c.total} 项</span>
+                            <strong>${hasW ? l.weight.toFixed(1) + ' 斤' : '未记重'}</strong>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderAnalytics(stats) {
+        const rows = stats.points.slice().reverse().map((p, i, arr) => {
+          const plan = PLAN_DAYS[p.day - 1], phase = getPhase(plan.phaseId), dt = addDays(state.startDate, p.day - 1);
+          const dInit = +(p.weight - state.startWeight).toFixed(1);
+          const prev = arr[i + 1], dPrev = prev ? +(p.weight - prev.weight).toFixed(1) : null;
+          const mood = MOODS.find(m => m.id === (state.logs[p.day] && state.logs[p.day].mood));
+          return `
+            <tr class="click-row" data-open-day="${p.day}">
+              <td><strong>Day ${p.day}</strong> <span class="sub">(${dt.short})</span></td>
+              <td class="text-muted">${esc(phase.shortName)} · ${esc(plan.tag)}</td>
+              <td><strong>${p.weight.toFixed(1)} 斤</strong></td>
+              <td class="${dPrev === null ? 'text-muted' : dPrev <= 0 ? 'text-success' : 'text-warning'}">${dPrev === null ? '—' : (dPrev > 0 ? '+' : '') + dPrev.toFixed(1)}</td>
+              <td class="${dInit <= 0 ? 'text-success' : 'text-warning'}">${dInit === 0 ? '初始' : (dInit > 0 ? '+' : '') + dInit.toFixed(1) + ' 斤'}</td>
+              <td class="text-muted">${mood ? mood.icon + ' ' + mood.label : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+        return `
+          <div class="col">
+            <section class="card">
+              <div class="row-between" style="margin-bottom:10px">
+                <div><h2>30天体重变化曲线</h2><p class="sub">初始 ${state.startWeight.toFixed(1)} 斤 · 目标 ${state.targetWeight.toFixed(1)} 斤 · 点击圆点跳转对应日期</p></div>
+                <span class="pill">已记录 ${stats.points.length} 天</span>
+              </div>
+              <div style="overflow-x:auto">${chartSVG(stats.points, 760, 260)}</div>
+            </section>
+            <section class="card">
+              <h2 style="margin-bottom:10px">体重记录明细</h2>
+              <div style="overflow-x:auto">
+                <table>
+                  <thead><tr><th>天数 / 日期</th><th>阶段 / 食谱</th><th>体重</th><th>较上次</th><th>累计变化</th><th>状态</th></tr></thead>
+                  <tbody>${rows || '<tr><td colspan="6" class="text-muted" style="text-align:center;padding:24px">暂无体重记录</td></tr>'}</tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderSettings() {
+        return `
+          <div class="split" style="grid-template-columns:1fr 1fr">
+            <section class="card" style="display:flex;flex-direction:column;gap:14px">
+              <h2>计划基础设置</h2>
+              <label><div class="sub" style="margin-bottom:4px">初始体重（斤）</div><input id="s-start" class="field-input" type="number" step="0.1" value="${state.startWeight.toFixed(1)}"/></label>
+              <label><div class="sub" style="margin-bottom:4px">目标体重（斤）</div><input id="s-target" class="field-input" type="number" step="0.1" value="${state.targetWeight.toFixed(1)}"/></label>
+              <label><div class="sub" style="margin-bottom:4px">计划开始日期（Day 1）</div><input id="s-date" class="field-input" type="date" value="${state.startDate}"/></label>
+              <button class="btn-primary" id="btn-save-settings">保存计划设置</button>
+            </section>
+            <div class="col">
+              <section class="card" style="display:flex;flex-direction:column;gap:12px">
+                <h2>数据备份与恢复</h2>
+                <p class="sub" style="margin:0;line-height:1.6">数据实时保存在当前 iPad 浏览器本地。支持随时导出 JSON 备份文件，换设备或清缓存后一键恢复。</p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px">
+                  <button class="btn-secondary" id="btn-export">导出备份 (.json)</button>
+                  <label class="btn-secondary" style="display:inline-flex;align-items:center">导入备份<input id="in-import" type="file" accept=".json,application/json" style="display:none"/></label>
+                  <button class="btn-secondary text-danger" id="btn-reset">清空重置</button>
+                </div>
+              </section>
+              <section class="card">
+                <h2 style="margin-bottom:6px">健康提示</h2>
+                <p class="sub" style="margin:0;line-height:1.65">该计划包含液断与轻断食阶段，执行期间请保证每日 1500–2000 ml 饮水与充足睡眠；如遇头晕、心慌或肠胃不适，请及时补充碳水或恢复正常清淡饮食。</p>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindEvents() {
+        const prev = document.getElementById('btn-prev');
+        if (prev) prev.onclick = () => { if (state.selectedDay > 1) { state.selectedDay--; saveState(); render(); } };
+        const next = document.getElementById('btn-next');
+        if (next) next.onclick = () => { if (state.selectedDay < 30) { state.selectedDay++; saveState(); render(); } };
+        const today = document.getElementById('btn-today');
+        if (today) today.onclick = () => { state.selectedDay = getCalToday(); saveState(); render(); };
+
+        document.querySelectorAll('[data-task]').forEach(el => {
+          el.onclick = () => {
+            const log = getLog(state.selectedDay);
+            log.checks[el.dataset.task] = !log.checks[el.dataset.task];
+            saveState();
+            if (getComp(state.selectedDay).complete) toast(`Day ${state.selectedDay} 饮食打卡全部完成 🎉`);
+            render();
+          };
+        });
+
+        const allBtn = document.getElementById('btn-check-all');
+        if (allBtn) allBtn.onclick = () => {
+          const plan = PLAN_DAYS[state.selectedDay - 1], log = getLog(state.selectedDay), done = getComp(state.selectedDay).complete;
+          plan.tasks.forEach(t => { log.checks[t.id] = !done; });
+          saveState();
+          toast(!done ? `Day ${state.selectedDay} 已一键全部打卡！` : '已取消本日打卡');
+          render();
+        };
+
+        document.querySelectorAll('[data-cup]').forEach(el => {
+          el.onclick = () => {
+            const n = Number(el.dataset.cup), log = getLog(state.selectedDay);
+            log.water = log.water === n ? n - 1 : n;
+            saveState();
+            if (log.water === 8) toast('今日 2000 ml 饮水目标达成 💧');
+            render();
+          };
+        });
+
+        const wIn = document.getElementById('in-weight');
+        document.querySelectorAll('[data-step]').forEach(el => {
+          el.onclick = () => {
+            if (!wIn) return;
+            const base = wIn.value !== '' ? Number(wIn.value) : Number(wIn.placeholder || state.startWeight);
+            wIn.value = Math.max(50, Math.min(400, +(base + Number(el.dataset.step)).toFixed(1))).toFixed(1);
+          };
+        });
+
+        const saveW = document.getElementById('btn-save-weight');
+        if (saveW && wIn) saveW.onclick = () => {
+          const val = parseFloat(wIn.value || wIn.placeholder);
+          if (isNaN(val) || val < 50 || val > 400) return toast('请输入有效体重（50–400 斤）');
+          getLog(state.selectedDay).weight = +val.toFixed(1);
+          saveState();
+          toast(`已保存 Day ${state.selectedDay} 体重：${val.toFixed(1)} 斤`);
+          render();
+        };
+
+        document.querySelectorAll('[data-mood]').forEach(el => {
+          el.onclick = () => {
+            const log = getLog(state.selectedDay);
+            log.mood = log.mood === el.dataset.mood ? '' : el.dataset.mood;
+            saveState(); render();
+          };
+        });
+
+        const note = document.getElementById('in-note');
+        if (note) note.onchange = () => { getLog(state.selectedDay).note = note.value.trim(); saveState(); toast('日记已保存'); };
+
+        document.querySelectorAll('[data-go-tab]').forEach(el => {
+          el.onclick = () => { state.activeTab = el.dataset.goTab; saveState(); render(); };
+        });
+
+        document.querySelectorAll('[data-filter]').forEach(el => {
+          el.onclick = () => { state.roadmapFilter = Number(el.dataset.filter); saveState(); render(); };
+        });
+
+        document.querySelectorAll('[data-open-day]').forEach(el => {
+          el.onclick = () => {
+            const d = Number(el.dataset.openDay);
+            if (d >= 1 && d <= 30) { state.selectedDay = d; state.activeTab = 'today'; saveState(); render(); }
+          };
+        });
+
+        const saveS = document.getElementById('btn-save-settings');
+        if (saveS) saveS.onclick = () => {
+          const sw = parseFloat(document.getElementById('s-start').value);
+          const tw = parseFloat(document.getElementById('s-target').value);
+          const sd = document.getElementById('s-date').value;
+          if (!isNaN(sw) && sw >= 50 && sw <= 400) state.startWeight = +sw.toFixed(1);
+          if (!isNaN(tw) && tw >= 50 && tw <= 400) state.targetWeight = +tw.toFixed(1);
+          if (sd) state.startDate = sd;
+          saveState(); toast('计划设置已更新'); render();
+        };
+
+        const exp = document.getElementById('btn-export');
+        if (exp) exp.onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = url; a.download = `30天减肥打卡备份_${fmtDate(new Date())}.json`; a.click();
+          URL.revokeObjectURL(url); toast('备份已导出');
+        };
+
+        const imp = document.getElementById('in-import');
+        if (imp) imp.onchange = e => {
+          const file = e.target.files && e.target.files[0]; if (!file) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            try {
+              const p = JSON.parse(ev.target.result);
+              if (!p || typeof p !== 'object' || !p.logs) throw new Error();
+              state = Object.assign(defaultState(), p); saveState(); toast('备份已恢复'); render();
+            } catch (err) { toast('备份文件无效'); }
+          };
+          r.readAsText(file);
+        };
+
+        const rst = document.getElementById('btn-reset');
+        if (rst) rst.onclick = () => {
+          if (rst.dataset.ok !== '1') {
+            rst.dataset.ok = '1'; rst.textContent = '再点一次确认清空';
+            setTimeout(() => { if (rst) { rst.dataset.ok = ''; rst.textContent = '清空重置'; } }, 3500);
+            return;
+          }
+          state = defaultState(); saveState(); toast('已重置为初始 148.0 斤'); render();
+        };
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeTab = b.dataset.tab; saveState(); render();
+      }));
+
+      render();
+    })();
+  </script>
+</body>
+</html>
